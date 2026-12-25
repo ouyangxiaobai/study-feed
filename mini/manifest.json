@@ -1,0 +1,11 @@
+{
+  "name": "学习交流平台",
+  "appid": "",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "vueVersion": "2",
+  "mp-weixin": {
+    "appid": "",
+    "usingComponents": true
+  }
+}

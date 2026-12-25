@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学习交流平台 · 资源分页实验</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;margin:0;color:#192e49;font:17px system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1040px;margin:auto;padding:25px}header,nav,.meta,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-weight:700;color:#28507d}small{font-size:15px;font-weight:500;color:#527087}
+h1{font-size:34px;letter-spacing:1px;margin:16px 0}nav{justify-content:flex-start}
+button{cursor:pointer;border:1px solid #becde1;color:#174169;background:white;font:inherit;font-weight:600;padding:9px 19px;border-radius:9px}
+button.on,#next{background:#204b81;color:white;border-color:#204b81}button:disabled{cursor:default;opacity:.54}
+.meta{background:#173653;color:white;border-radius:15px;padding:18px 28px;margin:19px 0}
+.meta b{font-size:27px;display:block;margin-top:3px}.meta div{font-size:15px;color:#d3e4f5}.meta b{color:white}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(208px,1fr));gap:11px}
+article{background:white;border:1px solid #dce5ec;border-radius:11px;padding:11px 15px;display:flex;align-items:center;gap:15px}
+article b{background:#e2f4ef;color:#156551;text-align:center;font:700 21px/45px system-ui;border-radius:10px;min-width:45px}
+article span{font-weight:650}article small{display:block;margin-top:3px}footer{margin-top:18px}
+#empty{grid-column:1/-1;background:white;border:1px dashed #b8cadd;border-radius:14px;padding:46px 20px;text-align:center;color:#526779}
+#hint{font-size:16px}#next:disabled{background:#d4e1e9;color:#324762;border-color:transparent;opacity:1}
+</style>
+<main>
+<header>学习交流平台　/　学习资源<small>本地实验 · 模拟文件记录</small></header>
+<h1>从哪一页开始加载？</h1>
+<nav><button id="old">对照 · 第 10 页</button><button id="first">从第 1 页开始</button><button id="reset">刷新列表</button></nav>
+<div class="meta">
+<div>本次请求<b id="page">—</b></div><div>返回条数<b id="count">—</b></div>
+<div>累计显示<b id="size">—</b></div><div>总页数<b id="pages">—</b></div>
+</div><section id="grid"></section>
+<footer><span id="hint" role="status"></span><button id="next">加载下一页</button></footer>
+</main>
+<script type="module">
+import { resourceFeed, nextResources } from '/js/paging.js'
+const el=id=>document.getElementById(id)
+let feed, busy=false
+async function get(path, params){
+  const res=await fetch('/app/'+path+'?'+new URLSearchParams(params))
+  if(!res.ok) throw new Error('请检查本地接口')
+  return res.json()
+}
+async function run(action){
+  if(busy)return
+  busy=true
+  document.querySelectorAll('button').forEach(b=>b.disabled=true)
+  const old=action==='old'
+  if(action!=='next') feed=resourceFeed()
+  const previous=feed.rows.length
+  try{
+    if(old){
+      const {page}=await get('post/list',{page:10,limit:5})
+      Object.assign(feed,{page:page.currPage,rows:page.list,total:page.totalCount,pages:page.totalPage,done:true})
+    }else await nextResources(feed,get)
+    el('old').classList.toggle('on',old)
+    el('first').classList.toggle('on',!old)
+    el('page').textContent='第 '+feed.page+' 页'
+    el('count').textContent=feed.rows.length-previous
+    el('size').textContent=feed.rows.length+' / '+feed.total
+    el('pages').textContent=feed.pages
+    el('grid').replaceChildren()
+    for(const row of feed.rows){
+      const card=document.createElement('article')
+      card.innerHTML='<b></b><span>学习单元<small></small></span>'
+      card.querySelector('b').textContent=String(row.id).padStart(2,'0')
+      card.querySelector('small').textContent='资源编号 '+row.id
+      el('grid').append(card)
+    }
+    if(!feed.rows.length)el('grid').innerHTML='<div id="empty">当前页没有资源记录</div>'
+    el('hint').textContent=old?'对照请求 · 每页 5 条，直接读取第 10 页':(action==='reset'?'已清空旧列表，重新读取第 1 页':feed.done?'已读完全部资源记录':'按编号倒序 · 每次最多读取 5 条')
+  }catch(e){el('hint').textContent='加载失败，请检查服务和数据库后刷新'}
+  finally{
+    busy=false
+    document.querySelectorAll('button').forEach(b=>b.disabled=false)
+    el('next').disabled=feed.done
+    el('next').textContent=feed.done?'没有下一页':'加载下一页'
+  }
+}
+for(const id of ['old','first','next','reset'])el(id).onclick=()=>run(id)
+run('first')
+</script></html>

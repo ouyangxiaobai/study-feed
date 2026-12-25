@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="io.xxjlpt.modules.admin.dao.PostDao">
+
+	<!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="io.xxjlpt.modules.admin.entity.PostEntity" id="postMap">
+        <result property="id" column="id"/>
+        <result property="uid" column="uid"/>
+        <result property="topicId" column="topic_id"/>
+        <result property="discussId" column="discuss_id"/>
+        <result property="voteId" column="vote_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="media" column="media"/>
+        <result property="readCount" column="read_count"/>
+        <result property="postTop" column="post_top"/>
+        <result property="type" column="type"/>
+        <result property="address" column="address"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="homeEcharts" resultType="map">
+        select a.click_date,ifnull(b.nums,0) as count
+        from (
+        SELECT curdate() as click_date
+        union all
+        SELECT date_sub(curdate(), interval 1 day) as click_date
+        union all
+        SELECT date_sub(curdate(), interval 2 day) as click_date
+        union all
+        SELECT date_sub(curdate(), interval 3 day) as click_date
+        union all
+        SELECT date_sub(curdate(), interval 4 day) as click_date
+        union all
+        SELECT date_sub(curdate(), interval 5 day) as click_date
+        union all
+        SELECT date_sub(curdate(), interval 6 day) as click_date
+        ) a left join (
+        SELECT
+        DATE_FORMAT(create_time,"%Y-%m-%d") as createtimes,
+        COUNT(*) as nums
+        FROM `lf_post`
+        where DATE_SUB(CURDATE(), INTERVAL 7 DAY) &lt;= date(create_time) and status=0
+        GROUP BY DATE_FORMAT(create_time,"%Y-%m-%d")
+        ORDER BY DATE_FORMAT(create_time,"%Y-%m-%d") DESC
+        ) b on a.click_date = b.createtimes ORDER BY a.click_date asc
+    </select>
+
+
+</mapper>
