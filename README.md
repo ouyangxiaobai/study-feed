@@ -1,5 +1,7 @@
 # 学习交流平台 · Spring Boot 与 uni-app 的资源分页
 
+[99源码网首页](https://ym.maptoface.com/) · [GitHub](https://github.com/ouyangxiaobai/study-feed) · [Gitee](https://gitee.com/asdfasdasdfe/study-feed)
+
 库里有 12 条资源，首页却显示空列表。原小程序在获取学习资源时传了 page=10，服务端把它理解为**第十页**。这个仓库用一个能点击的本地实验，演示怎样复现、定位和修正它。
 
 99源码网整理。仓库中的自有源码可免费获取，其他服务另列。
